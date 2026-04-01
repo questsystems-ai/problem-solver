@@ -20,6 +20,20 @@ On every new conversation, run `/initiate` before anything else. Zero ramp-up ti
 
 **Output format:** TRACER-style — one-sentence list entry → abstract + outline → full collaborative report. ROM (append-only log) + RAM (distilled working state) + checkpoint map per run.
 
+**Second use case — Education / Teacher Workforce:** AI adaptive learning covering 50% of student time, human teachers covering the other 50% (in-person, small groups, social/physical). Socioeconomic impact report + tooling specification. See `education/process-pathway.md`.
+
+**Publication & Validation Strategy:**
+Each problem-solver run produces a paper in this format:
+- *Experimental Section:* "We posed this problem, ran problem-solver for $X. Here is the output organized by spend checkpoint." (tables, figures, scenario trees — unedited engine output)
+- *Results & Discussion:* What it got right, what it missed, what surprised us, where human expertise changes the analysis
+- *Validation chain:* Engine generates → second AI validates sources/numbers → human domain expert spot-checks if it gets traction
+- *Community input:* Discord/community scans contribute ideas and reactions → AI distills → attributed in output. The audience is heard, not just polled.
+
+No user interaction required for the research phase. The report is the pitch. Output quality speaks for itself.
+
+**"Claude Code of General Problem Solving" — the pitch framing:**
+What Claude Code is to software development, problem-solver is to complex research questions. Drop in a problem. Get rigorous, stress-tested, publication-ready analysis. Any domain. The engine runs autonomously, evaluates its own outputs, and flags where human judgment is needed. The architecture comparison (single agent → multi-agent topologies) is itself the CS paper that validates the approach.
+
 **Spin-out plan:** Once experimental results validate an architecture, package as a standalone app. UI, user onboarding, problem-framing flow come then — not now.
 
 ## Stack
@@ -30,9 +44,11 @@ On every new conversation, run `/initiate` before anything else. Zero ramp-up ti
 - Specific model TBD per experiment (Sonnet for baseline cost efficiency; Opus as escalation target for comparison)
 
 ## Key Files
-- `aete/process-pathway.md` — the agent seed document for AETE run (v1.0)
+- `aete/process-pathway.md` — agent seed document for AETE run (v1.0)
 - `aete/runs/` — per-run ROM logs, RAM state, checkpoint maps
 - `aete/reports/` — TRACER-style output reports
+- `education/process-pathway.md` — agent seed document for Education / Teacher Workforce run (v1.0)
+- `education/runs/` + `education/reports/` — same structure as aete
 
 ## Complexity Check (Self-Audit Rule)
 After 2 failed attempts at the same problem: STOP. Diagnose what's tangled, propose a focused fix, estimate the effort, let the user decide. Don't brute-force.
