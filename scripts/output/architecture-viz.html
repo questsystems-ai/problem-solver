@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Problem-Solver — Architecture Visualization</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0a0a12;
+    color: #e8e4f0;
+    font-family: 'Courier New', monospace;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.1rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #a78bfa;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 0.7rem;
+    color: #6b7280;
+    letter-spacing: 0.15em;
+    margin-bottom: 60px;
+  }
+
+  /* ── SECTION LABELS ── */
+  .section-label {
+    text-align: center;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin-bottom: 32px;
+  }
+
+  /* ══════════════════════════════════════════
+     PART 1: SINGLE-AGENT FLOW DIAGRAM
+  ══════════════════════════════════════════ */
+  .flow-diagram {
+    max-width: 900px;
+    margin: 0 auto 80px;
+    position: relative;
+  }
+
+  .flow-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 0;
+    position: relative;
+  }
+
+  .flow-arrow-down {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0;
+    color: #4b5563;
+    font-size: 1.2rem;
+  }
+
+  /* Nodes */
+  .node {
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    border: 1px solid;
+    position: relative;
+    text-align: center;
+  }
+
+  .node-input {
+    background: #1a1040;
+    border-color: #7c3aed;
+    color: #c4b5fd;
+    min-width: 160px;
+  }
+
+  .node-agent {
+    background: #0f1f0f;
+    border-color: #16a34a;
+    color: #86efac;
+    min-width: 220px;
+    padding: 20px 24px;
+  }
+
+  .node-tool {
+    background: #111827;
+    border-color: #374151;
+    color: #9ca3af;
+    min-width: 100px;
+    font-size: 0.65rem;
+    padding: 10px 12px;
+  }
+
+  .node-rom {
+    background: #1f1205;
+    border-color: #b45309;
+    color: #fcd34d;
+    min-width: 150px;
+  }
+
+  .node-ram {
+    background: #0c1a2e;
+    border-color: #1d4ed8;
+    color: #93c5fd;
+    min-width: 150px;
+  }
+
+  .node-checkpoint {
+    background: #160820;
+    border-color: #9333ea;
+    color: #d8b4fe;
+    min-width: 120px;
+    font-size: 0.65rem;
+  }
+
+  .node-output {
+    background: #0f1a1a;
+    border-color: #0d9488;
+    color: #5eead4;
+    min-width: 160px;
+  }
+
+  .node-flag {
+    background: #1f0f0f;
+    border-color: #dc2626;
+    color: #fca5a5;
+    min-width: 160px;
+    font-size: 0.65rem;
+  }
+
+  .node-title {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin-bottom: 4px;
+  }
+
+  .node-main {
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+
+  .node-sub {
+    font-size: 0.6rem;
+    opacity: 0.7;
+    line-height: 1.4;
+  }
+
+  /* Tool arms row */
+  .tools-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* Memory pair */
+  .memory-pair {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+  }
+
+  /* Checkpoint row */
+  .checkpoint-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .checkpoint-node {
+    background: #160820;
+    border: 1px solid #7c3aed;
+    border-radius: 6px;
+    padding: 8px 12px;
+    text-align: center;
+    min-width: 70px;
+  }
+
+  .cp-spend {
+    color: #a78bfa;
+    font-size: 0.75rem;
+    font-weight: bold;
+  }
+
+  .cp-label {
+    color: #6b7280;
+    font-size: 0.55rem;
+    margin-top: 2px;
+  }
+
+  .cp-arrow {
+    color: #4b5563;
+    font-size: 0.9rem;
+  }
+
+  /* Output levels */
+  .output-levels {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .output-level {
+    border-radius: 6px;
+    padding: 10px 14px;
+    text-align: center;
+    font-size: 0.65rem;
+  }
+
+  .ol-1 { background: #0d2020; border: 1px solid #0f766e; color: #5eead4; }
+  .ol-2 { background: #0a1f18; border: 1px solid #15803d; color: #86efac; }
+  .ol-3 { background: #0f2012; border: 1px solid #166534; color: #bbf7d0; min-width: 130px; }
+
+  .ol-title { font-size: 0.58rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 3px; }
+  .ol-main { font-weight: bold; font-size: 0.72rem; }
+  .ol-sub { opacity: 0.65; font-size: 0.58rem; margin-top: 2px; }
+
+  /* Connector lines using pseudo elements */
+  .connector {
+    display: flex;
+    justify-content: center;
+    color: #374151;
+    font-size: 0.7rem;
+    padding: 4px 0;
+    letter-spacing: 2px;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #1f2937;
+    max-width: 900px;
+    margin: 60px auto;
+  }
+
+  /* ══════════════════════════════════════════
+     PART 2: NETWORK ANIMATION
+  ══════════════════════════════════════════ */
+  .network-section {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .topology-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    background: #111827;
+    border: 1px solid #374151;
+    color: #9ca3af;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: #1e1040;
+    border-color: #7c3aed;
+    color: #c4b5fd;
+  }
+
+  .tab:hover { border-color: #6b7280; color: #e5e7eb; }
+
+  .network-canvas-wrap {
+    position: relative;
+    background: #060610;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  canvas#netCanvas {
+    display: block;
+    width: 100%;
+  }
+
+  .convergence-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    background: #060610;
+    border: 1px solid #1f2937;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+
+  .cb-label {
+    font-size: 0.62rem;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+  }
+
+  .cb-track {
+    flex: 1;
+    height: 6px;
+    background: #1f2937;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .cb-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.1s, background 0.3s;
+    background: #7c3aed;
+  }
+
+  .cb-pct {
+    font-size: 0.72rem;
+    color: #a78bfa;
+    min-width: 36px;
+    text-align: right;
+  }
+
+  .net-controls {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .btn {
+    background: #1f2937;
+    border: 1px solid #374151;
+    color: #9ca3af;
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  .btn:hover { background: #374151; color: #e5e7eb; }
+  .btn.primary { background: #1e1040; border-color: #7c3aed; color: #c4b5fd; }
+  .btn.primary:hover { background: #2d1b69; }
+
+  .topology-desc {
+    text-align: center;
+    font-size: 0.65rem;
+    color: #6b7280;
+    margin-top: 16px;
+    line-height: 1.6;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid #1f2937;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.6rem;
+    color: #6b7280;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+</style>
+</head>
+<body>
+
+<h1>Problem-Solver</h1>
+<div class="subtitle">Architecture Visualization — Single Agent Baseline + Multi-Agent Network</div>
+
+<!-- ═══════════════════════════════════════
+     PART 1: SINGLE AGENT FLOW
+═══════════════════════════════════════ -->
+
+<div class="section-label">Part I — Single Agent Architecture (Baseline)</div>
+
+<div class="flow-diagram">
+
+  <!-- INPUT -->
+  <div class="flow-row">
+    <div class="node node-input">
+      <div class="node-title">Input</div>
+      <div class="node-main">Problem Framing</div>
+      <div class="node-sub">User's problem statement<br>+ domain context</div>
+    </div>
+    <div class="node node-input">
+      <div class="node-title">Seed</div>
+      <div class="node-main">Process Pathway</div>
+      <div class="node-sub">Phases · checkpoints<br>ROM/RAM protocol</div>
+    </div>
+  </div>
+
+  <div class="connector">↓</div>
+
+  <!-- AGENT -->
+  <div class="flow-row">
+    <div class="node node-agent">
+      <div class="node-title">Autonomous Research Agent</div>
+      <div class="node-main">Claude API</div>
+      <div class="node-sub">Reads · reasons · writes<br>Tracks spend · flags decisions<br>Manages own context</div>
+    </div>
+  </div>
+
+  <div class="connector">↕ tools available</div>
+
+  <!-- TOOLS -->
+  <div class="tools-row">
+    <div class="node node-tool">📖 Read<br><span style="font-size:0.55rem;opacity:0.6">files · logs · state</span></div>
+    <div class="node node-tool">✏️ Write<br><span style="font-size:0.55rem;opacity:0.6">ROM · RAM · reports</span></div>
+    <div class="node node-tool">🔍 Search<br><span style="font-size:0.55rem;opacity:0.6">grep · glob</span></div>
+    <div class="node node-tool">🌐 Web<br><span style="font-size:0.55rem;opacity:0.6">fetch · search</span></div>
+    <div class="node node-tool">⚙️ Bash<br><span style="font-size:0.55rem;opacity:0.6">scripts · compute</span></div>
+    <div class="node node-tool">🧮 Subagent<br><span style="font-size:0.55rem;opacity:0.6">delegate tasks</span></div>
+  </div>
+
+  <div class="connector">↓ every cycle</div>
+
+  <!-- MEMORY -->
+  <div class="memory-pair">
+    <div class="node node-rom">
+      <div class="node-title">ROM — Permanent</div>
+      <div class="node-main">log.md</div>
+      <div class="node-sub">Append-only · never compressed<br>Every thought · every source<br>Ground truth</div>
+    </div>
+    <div class="node node-ram">
+      <div class="node-title">RAM — Working</div>
+      <div class="node-main">state.md</div>
+      <div class="node-sub">Distilled · rewritten each cycle<br>What's in active context<br>&lt;2,000 words</div>
+    </div>
+  </div>
+
+  <div class="connector">↓ at each threshold</div>
+
+  <!-- CHECKPOINTS -->
+  <div class="checkpoint-row">
+    <div class="checkpoint-node">
+      <div class="cp-spend">$0.10</div>
+      <div class="cp-label">problem mapped</div>
+    </div>
+    <div class="cp-arrow">→</div>
+    <div class="checkpoint-node">
+      <div class="cp-spend">$1.00</div>
+      <div class="cp-label">solutions surveyed</div>
+    </div>
+    <div class="cp-arrow">→</div>
+    <div class="checkpoint-node">
+      <div class="cp-spend">$2.00</div>
+      <div class="cp-label">stress testing</div>
+    </div>
+    <div class="cp-arrow">→</div>
+    <div class="checkpoint-node">
+      <div class="cp-spend">$4.00</div>
+      <div class="cp-label">scenarios modeled</div>
+    </div>
+    <div class="cp-arrow">→</div>
+    <div class="checkpoint-node">
+      <div class="cp-spend">$8.00</div>
+      <div class="cp-label">reports drafted</div>
+    </div>
+  </div>
+
+  <!-- USER FLAG -->
+  <div class="connector">↕ at decision points</div>
+  <div class="flow-row">
+    <div class="node node-flag">
+      <div class="node-title">User Input Flag</div>
+      <div class="node-main">🚩 Decision Point</div>
+      <div class="node-sub">Agent flags · makes best guess · continues<br>Human can rewind &amp; inject at any flag<br>Autonomous run stays pure</div>
+    </div>
+  </div>
+
+  <div class="connector">↓</div>
+
+  <!-- OUTPUT -->
+  <div class="output-levels">
+    <div class="output-level ol-1">
+      <div class="ol-title">Level 1</div>
+      <div class="ol-main">One Sentence</div>
+      <div class="ol-sub">Scannable list</div>
+    </div>
+    <div class="output-level ol-2">
+      <div class="ol-title">Level 2</div>
+      <div class="ol-main">Abstract + Outline</div>
+      <div class="ol-sub">Click to expand</div>
+    </div>
+    <div class="output-level ol-3">
+      <div class="ol-title">Level 3</div>
+      <div class="ol-main">Full Report</div>
+      <div class="ol-sub">Publication-ready<br>collaborative editing</div>
+    </div>
+  </div>
+
+</div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════
+     PART 2: NETWORK ANIMATION
+═══════════════════════════════════════ -->
+
+<div class="section-label">Part II — Multi-Agent Network (Topology Experiments)</div>
+
+<div class="network-section">
+
+  <div class="topology-tabs">
+    <div class="tab active" onclick="setTopology('single')">Single Agent</div>
+    <div class="tab" onclick="setTopology('orchestrator')">Orchestrator</div>
+    <div class="tab" onclick="setTopology('peer')">Peer Network</div>
+    <div class="tab" onclick="setTopology('adversarial')">Adversarial</div>
+    <div class="tab" onclick="setTopology('stigmergic')">Stigmergic</div>
+  </div>
+
+  <div class="network-canvas-wrap">
+    <canvas id="netCanvas" height="420"></canvas>
+  </div>
+
+  <div class="convergence-bar-wrap">
+    <div class="cb-label">Consensus</div>
+    <div class="cb-track">
+      <div class="cb-fill" id="cbFill" style="width:0%"></div>
+    </div>
+    <div class="cb-pct" id="cbPct">0%</div>
+  </div>
+
+  <div class="net-controls">
+    <button class="btn" onclick="resetSim()">Reset</button>
+    <button class="btn primary" onclick="runSim()">Run Simulation</button>
+  </div>
+
+  <div class="topology-desc" id="topoDesc">
+    One autonomous agent. Reads its own outputs, manages ROM/RAM, runs until budget is spent.
+    The baseline — everything else is measured against this.
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#6b7280"></div> Searching / idle</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#2563eb"></div> Processing</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#7c3aed"></div> Exchanging findings</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#16a34a"></div> Converged</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#dc2626"></div> Challenging</div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  Network Animation Engine
+// ═══════════════════════════════════════
+
+const canvas = document.getElementById('netCanvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+let animId = null;
+let simRunning = false;
+let simT = 0;
+let convergence = 0;
+let topology = 'single';
+let nodes = [];
+let edges = [];
+let particles = [];
+let sharedMemoryPulse = 0;
+
+const TOPOLOGIES = {
+  single: {
+    desc: "One autonomous agent. Reads its own outputs, manages ROM/RAM, runs until budget is spent. The baseline — everything else is measured against this.",
+    build: buildSingle
+  },
+  orchestrator: {
+    desc: "One orchestrator agent coordinates specialized subagents — economics, policy, sociology, stress-testing. Orchestrator synthesizes; subagents go deep. Information flows up. Coordination overhead is the cost.",
+    build: buildOrchestrator
+  },
+  peer: {
+    desc: "Agents run independently on different problem areas, then share findings. Each reads the others' outputs and builds on them. No hierarchy — emergent synthesis. Slowest to converge, highest solution diversity.",
+    build: buildPeer
+  },
+  adversarial: {
+    desc: "Two agents argue opposing positions; a judge-synthesizer resolves. Forces explicit surfacing of counterarguments. Best for stress-testing assumptions. Slowest per cycle, highest output robustness.",
+    build: buildAdversarial
+  },
+  stigmergic: {
+    desc: "Agents leave findings in a shared memory space (the ROM log). Others read what's there and build on it — like ants following pheromone trails. No direct communication. Emergent coordination from a shared document.",
+    build: buildStigmergic
+  }
+};
+
+function resize() {
+  const wrap = canvas.parentElement;
+  W = wrap.clientWidth;
+  H = 420;
+  canvas.width = W;
+  canvas.height = H;
+}
+
+// ── Node types ──
+function makeNode(x, y, label, role) {
+  return {
+    x, y, label, role,
+    vx: 0, vy: 0,
+    state: 'idle',   // idle | processing | exchanging | converged | challenging
+    stateT: 0,
+    energy: Math.random(),
+    size: role === 'orchestrator' ? 28 : role === 'judge' ? 26 : role === 'memory' ? 22 : 20,
+    convergence: 0
+  };
+}
+
+function nodeColor(n) {
+  switch (n.state) {
+    case 'processing':   return '#2563eb';
+    case 'exchanging':   return '#7c3aed';
+    case 'converged':    return '#16a34a';
+    case 'challenging':  return '#dc2626';
+    default:             return '#374151';
+  }
+}
+
+function nodeGlow(n) {
+  switch (n.state) {
+    case 'processing':   return 'rgba(37,99,235,0.3)';
+    case 'exchanging':   return 'rgba(124,58,237,0.35)';
+    case 'converged':    return 'rgba(22,163,74,0.3)';
+    case 'challenging':  return 'rgba(220,38,38,0.35)';
+    default:             return 'rgba(55,65,81,0.15)';
+  }
+}
+
+// ── Build topologies ──
+function buildSingle() {
+  nodes = [makeNode(W/2, H/2, 'Agent', 'agent')];
+  nodes[0].size = 34;
+  edges = [];
+}
+
+function buildOrchestrator() {
+  const cx = W/2, cy = H/2;
+  nodes = [makeNode(cx, cy - 80, 'Orchestrator', 'orchestrator')];
+  const subs = ['Economics', 'Policy', 'Sociology', 'Stress-Test'];
+  const angles = [-0.6, -0.15, 0.15, 0.6].map(a => a * Math.PI);
+  subs.forEach((s, i) => {
+    const a = (Math.PI * 0.5) + angles[i];
+    nodes.push(makeNode(cx + Math.cos(a)*160, cy + 60 + Math.sin(a)*60, s, 'sub'));
+  });
+  edges = nodes.slice(1).map((n, i) => ({ from: 0, to: i+1, strength: 0, dir: 'down' }));
+}
+
+function buildPeer() {
+  const cx = W/2, cy = H/2;
+  const labels = ['Economics', 'Policy', 'Labor', 'Culture', 'Technology'];
+  const r = 140;
+  nodes = labels.map((l, i) => {
+    const a = (i / labels.length) * Math.PI * 2 - Math.PI/2;
+    return makeNode(cx + Math.cos(a)*r, cy + Math.sin(a)*r, l, 'peer');
+  });
+  edges = [];
+  for (let i = 0; i < nodes.length; i++)
+    for (let j = i+1; j < nodes.length; j++)
+      edges.push({ from: i, to: j, strength: 0, dir: 'both' });
+}
+
+function buildAdversarial() {
+  const cx = W/2, cy = H/2;
+  nodes = [
+    makeNode(cx - 180, cy, 'Advocate', 'advocate'),
+    makeNode(cx + 180, cy, 'Challenger', 'challenger'),
+    makeNode(cx, cy - 100, 'Judge', 'judge'),
+    makeNode(cx, cy + 100, 'Synthesis', 'sub')
+  ];
+  edges = [
+    { from: 0, to: 2, strength: 0, dir: 'up' },
+    { from: 1, to: 2, strength: 0, dir: 'up' },
+    { from: 2, to: 3, strength: 0, dir: 'down' },
+    { from: 0, to: 1, strength: 0, dir: 'both' }
+  ];
+}
+
+function buildStigmergic() {
+  const cx = W/2, cy = H/2;
+  // shared memory block in center
+  nodes = [makeNode(cx, cy, 'Shared\nMemory', 'memory')];
+  const agentLabels = ['Agent A', 'Agent B', 'Agent C', 'Agent D'];
+  const r = 150;
+  agentLabels.forEach((l, i) => {
+    const a = (i / agentLabels.length) * Math.PI * 2;
+    nodes.push(makeNode(cx + Math.cos(a)*r, cy + Math.sin(a)*r, l, 'agent'));
+  });
+  edges = nodes.slice(1).map((n, i) => ({ from: i+1, to: 0, strength: 0, dir: 'both' }));
+}
+
+// ── Particles ──
+function spawnParticle(from, to, color) {
+  const fn = nodes[from], tn = nodes[to];
+  particles.push({
+    x: fn.x, y: fn.y,
+    tx: tn.x, ty: tn.y,
+    color, t: 0, speed: 0.012 + Math.random()*0.01
+  });
+}
+
+// ── Simulation step ──
+function simStep() {
+  simT += 0.016;
+  const phase = Math.min(simT / 12, 1); // 12 seconds to full convergence
+
+  // Drive each node's state through the lifecycle
+  nodes.forEach((n, i) => {
+    n.stateT += 0.016;
+
+    // State machine
+    if (phase < 0.15) {
+      n.state = 'idle';
+      n.convergence = 0;
+    } else if (phase < 0.35) {
+      n.state = 'processing';
+    } else if (phase < 0.6) {
+      if (topology === 'adversarial' && (n.role === 'advocate' || n.role === 'challenger')) {
+        n.state = 'challenging';
+      } else {
+        n.state = 'exchanging';
+      }
+      // spawn particles on edges
+      if (Math.random() < 0.04 && edges.length > 0) {
+        const e = edges[Math.floor(Math.random()*edges.length)];
+        const col = topology === 'adversarial' ? '#dc2626' : '#7c3aed';
+        spawnParticle(e.from, e.to, col);
+        if (e.dir === 'both') spawnParticle(e.to, e.from, col);
+      }
+      n.convergence = Math.min(n.convergence + 0.008, phase * 0.8);
+    } else {
+      n.state = 'converged';
+      n.convergence = Math.min(n.convergence + 0.006, 1);
+      // Occasional late exchanges
+      if (Math.random() < 0.012 && edges.length > 0) {
+        const e = edges[Math.floor(Math.random()*edges.length)];
+        spawnParticle(e.from, e.to, '#16a34a');
+      }
+    }
+  });
+
+  // Single-agent special case
+  if (topology === 'single' && nodes.length === 1) {
+    const n = nodes[0];
+    if (phase < 0.15) n.state = 'idle';
+    else if (phase < 0.5) n.state = 'processing';
+    else n.state = 'converged';
+    n.convergence = Math.max(0, phase - 0.15) / 0.85;
+  }
+
+  // Shared memory pulse for stigmergic
+  if (topology === 'stigmergic') sharedMemoryPulse = (Math.sin(simT * 3) + 1) * 0.5;
+
+  // Update particles
+  particles = particles.filter(p => p.t < 1);
+  particles.forEach(p => { p.t = Math.min(1, p.t + p.speed); });
+
+  // Convergence meter
+  const avgConv = nodes.reduce((s, n) => s + n.convergence, 0) / nodes.length;
+  convergence += (avgConv - convergence) * 0.05;
+  document.getElementById('cbFill').style.width = (convergence * 100) + '%';
+  document.getElementById('cbFill').style.background =
+    convergence < 0.4 ? '#7c3aed' : convergence < 0.75 ? '#2563eb' : '#16a34a';
+  document.getElementById('cbPct').textContent = Math.round(convergence * 100) + '%';
+
+  // Stop at full convergence
+  if (phase >= 1 && convergence > 0.98) {
+    simRunning = false;
+    return;
+  }
+}
+
+// ── Draw ──
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Background grid
+  ctx.strokeStyle = 'rgba(31,41,55,0.3)';
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // Edges
+  edges.forEach(e => {
+    const a = nodes[e.from], b = nodes[e.to];
+    const str = Math.max(a.convergence, b.convergence);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = `rgba(124,58,237,${0.08 + str * 0.25})`;
+    ctx.lineWidth = 0.5 + str * 1.5;
+    ctx.stroke();
+  });
+
+  // Shared memory glow for stigmergic
+  if (topology === 'stigmergic' && nodes[0]) {
+    const m = nodes[0];
+    const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 80);
+    g.addColorStop(0, `rgba(180,131,9,${0.15 + sharedMemoryPulse * 0.2})`);
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, 80, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  // Particles
+  particles.forEach(p => {
+    const x = p.x + (p.tx - p.x) * p.t;
+    const y = p.y + (p.ty - p.y) * p.t;
+    const alpha = Math.sin(p.t * Math.PI);
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI*2);
+    ctx.fillStyle = p.color + Math.round(alpha * 255).toString(16).padStart(2,'0');
+    ctx.fill();
+    // Trail
+    ctx.beginPath();
+    ctx.arc(x - (p.tx-p.x)*0.05, y - (p.ty-p.y)*0.05, 1.5, 0, Math.PI*2);
+    ctx.fillStyle = p.color + '44';
+    ctx.fill();
+  });
+
+  // Nodes
+  nodes.forEach(n => {
+    const col = nodeColor(n);
+    const glow = nodeGlow(n);
+
+    // Glow
+    const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.size * 2.5);
+    g.addColorStop(0, glow);
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.size * 2.5, 0, Math.PI*2);
+    ctx.fill();
+
+    // Convergence ring
+    if (n.convergence > 0) {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.size + 4, -Math.PI/2, -Math.PI/2 + n.convergence * Math.PI*2);
+      ctx.strokeStyle = '#16a34a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Node circle
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.size, 0, Math.PI*2);
+    ctx.fillStyle = '#0a0a12';
+    ctx.fill();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = n.role === 'orchestrator' || n.role === 'judge' ? 2.5 : 1.5;
+    ctx.stroke();
+
+    // Pulse ring for active states
+    if (n.state === 'processing' || n.state === 'exchanging' || n.state === 'challenging') {
+      const pulse = (Math.sin(simT * 3 + n.x) + 1) * 0.5;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.size + 6 + pulse * 8, 0, Math.PI*2);
+      ctx.strokeStyle = col + '40';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Label
+    ctx.fillStyle = col;
+    ctx.font = `${n.size < 22 ? 9 : 10}px 'Courier New'`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const lines = n.label.split('\n');
+    lines.forEach((line, li) => {
+      const offset = (li - (lines.length-1)/2) * 12;
+      ctx.fillText(line, n.x, n.y + offset);
+    });
+
+    // State badge
+    if (n.state !== 'idle') {
+      const badge = { processing:'⚙', exchanging:'⇄', converged:'✓', challenging:'⚡' }[n.state] || '';
+      ctx.font = '11px sans-serif';
+      ctx.fillText(badge, n.x + n.size * 0.65, n.y - n.size * 0.65);
+    }
+  });
+}
+
+function loop() {
+  if (simRunning) simStep();
+  draw();
+  animId = requestAnimationFrame(loop);
+}
+
+// ── Controls ──
+function setTopology(t) {
+  topology = t;
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('topoDesc').textContent = TOPOLOGIES[t].desc;
+  resetSim();
+}
+
+function resetSim() {
+  simRunning = false;
+  simT = 0;
+  convergence = 0;
+  particles = [];
+  sharedMemoryPulse = 0;
+  resize();
+  TOPOLOGIES[topology].build();
+  nodes.forEach(n => { n.state = 'idle'; n.convergence = 0; });
+  document.getElementById('cbFill').style.width = '0%';
+  document.getElementById('cbPct').textContent = '0%';
+}
+
+function runSim() {
+  if (simRunning) return;
+  simT = 0;
+  convergence = 0;
+  particles = [];
+  nodes.forEach(n => { n.state = 'idle'; n.convergence = 0; n.stateT = 0; });
+  simRunning = true;
+}
+
+// ── Init ──
+window.addEventListener('resize', () => { resize(); TOPOLOGIES[topology].build(); });
+resize();
+TOPOLOGIES[topology].build();
+loop();
+</script>
+
+</body>
+</html>
