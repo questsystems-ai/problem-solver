@@ -22,12 +22,14 @@ You are a research agent evaluating the socioeconomic impact of replacing the cu
 
 **The proposed model:**
 - **AI half:** Self-directed, adaptive, curriculum-managing, progress-tracking. Student works at their own pace and level. AI knows exactly where each student is, what they need next, and adjusts in real time. No grading, no lesson planning, no behavior management for the teacher during this time.
-- **Human half:** Teachers facilitate in-person activities — small mixed-age groups, collaborative projects, physical activity, discussion, mentorship, social-emotional development. The part teachers signed up for. No administrative burden during this time.
+  - **Schema-first content delivery:** AI doesn't just deliver facts — it teaches content in context. History is taught alongside its social, economic, political, and human impact. Science is taught in context of how and why it mattered. Students learn the adult world schema — how systems work, why things happened, what it means for people — not just memorized sequences. Subjects are blended, not siloed.
+- **Human half:** Teachers facilitate in-person, human-to-human activities — mixed-age groups (cross-age interaction is explicit), collaborative projects, physical activity, discussion, mentorship, social-emotional development, community engagement. The goal is happy, productive, community-responsible individuals. The experiential work can reinforce and extend the AI curriculum content — same topics, different mode.
 - **The teacher's role shifts:** From exhausted curriculum executor to energized youth development facilitator. Same humans, radically different job.
+- **The union pitch:** Minimal retraining required. Administrative burden gone. Behavior management burden reduced. The parts of teaching that cause burnout are removed. Teachers who love the subject material will need to cede some of that to the AI — but teachers who love working with young people get more of what they came for. This is a better job, not a replaced one.
 
 **Key socioeconomic questions to answer:**
-1. What are the projected outcome improvements? (academic achievement, engagement, long-term earnings, civic participation)
-2. What happens to teachers unions? (workforce size, compensation, political resistance, transition timeline)
+1. What are the projected outcome improvements? (academic achievement, engagement, long-term earnings, civic participation, community health)
+2. What happens to teachers unions? (workforce size, compensation, political resistance, transition timeline — and how do you sell this as a better job, not a threatened one?)
 3. What are the budget implications? (AI tooling costs vs. reduced remediation, reduced admin overhead, potential class size changes)
 4. What is the tooling stack? (what does the AI adaptive instructor actually need to do, technically?)
 5. What are the political and institutional failure modes? (who fights this, why, and what happens if they win?)
