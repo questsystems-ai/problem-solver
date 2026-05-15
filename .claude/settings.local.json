@@ -1,1 +1,10 @@
-{}
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C /c/Users/aaron/Documents/a-i-rons_projects/problem-solver status --short)",
+      "Bash(git -C /c/Users/aaron/Documents/a-i-rons_projects/problem-solver log --oneline -3)",
+      "Read(//c/Users/aaron/Documents/a-i-rons_projects/problem-solver/**)",
+      "Bash(python3 -c \":*)"
+    ]
+  }
+}
